@@ -64,9 +64,9 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       <head>
         <HeadContent />
       </head>
-      <body className='h-dvh overflow-hidden bg-neutral-950 text-neutral-50 antialiased'>
+      <body className='min-h-lvh bg-neutral-950 text-neutral-50 antialiased'>
         <MotionConfig reducedMotion='user' transition={{ ease: cinematicEase }}>
-          <div className='flex h-dvh flex-col'>
+          <div className='flex h-dvh touch-pan-y flex-col'>
             <SiteChrome />
             {children}
             <AudioEngine />
