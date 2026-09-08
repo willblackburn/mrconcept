@@ -1,28 +1,32 @@
 import { create } from 'zustand'
 import { pausePlayer, startTrack } from '../components/audio/player'
-import { tracks, type Track } from '../data/tracks'
+import { featuredTrackAt, tracks, type Track } from '../data/tracks'
 
 type AudioState = {
   currentTrack: Track | null
   queue: Track[]
+  /** Homepage featured playlist index. Beats do not change this. */
   currentTrackIndex: number
   isPlaying: boolean
   currentTime: number
   duration: number
   volume: number
+  muted: boolean
   play: () => void
-  pause: () => void
+  pause: (immediate?: boolean) => void
   togglePlayback: () => void
+  toggleMute: () => void
   nextTrack: () => void
   previousTrack: () => void
   setTrack: (index: number) => void
+  playTrack: (track: Track) => void
   setCurrentTime: (time: number) => void
   setDuration: (duration: number) => void
   setVolume: (volume: number) => void
 }
 
 function trackAt(index: number): Track | null {
-  return tracks[index] ?? null
+  return featuredTrackAt(index)
 }
 
 export const useAudioStore = create<AudioState>((set, get) => ({
@@ -33,17 +37,18 @@ export const useAudioStore = create<AudioState>((set, get) => ({
   currentTime: 0,
   duration: 0,
   volume: 1,
+  muted: false,
 
   play: () => {
     const track = get().currentTrack
     if (!track) return
     set({ isPlaying: true })
-    startTrack(track)
+    void startTrack(track, get().volume)
   },
 
-  pause: () => {
+  pause: (immediate = false) => {
     set({ isPlaying: false })
-    pausePlayer()
+    void pausePlayer({ immediate })
   },
 
   togglePlayback: () => {
@@ -55,22 +60,15 @@ export const useAudioStore = create<AudioState>((set, get) => ({
     get().play()
   },
 
+  toggleMute: () => {
+    set({ muted: !get().muted })
+  },
+
   nextTrack: () => {
     if (tracks.length === 0) return
 
     const nextIndex = (get().currentTrackIndex + 1) % tracks.length
-    const track = trackAt(nextIndex)
-    if (!track) return
-
-    set({
-      queue: tracks,
-      currentTrackIndex: nextIndex,
-      currentTrack: track,
-      currentTime: 0,
-      duration: 0,
-      isPlaying: true,
-    })
-    startTrack(track)
+    get().setTrack(nextIndex)
   },
 
   previousTrack: () => {
@@ -78,18 +76,7 @@ export const useAudioStore = create<AudioState>((set, get) => ({
 
     const previousIndex =
       (get().currentTrackIndex - 1 + tracks.length) % tracks.length
-    const track = trackAt(previousIndex)
-    if (!track) return
-
-    set({
-      queue: tracks,
-      currentTrackIndex: previousIndex,
-      currentTrack: track,
-      currentTime: 0,
-      duration: 0,
-      isPlaying: true,
-    })
-    startTrack(track)
+    get().setTrack(previousIndex)
   },
 
   setTrack: (index) => {
@@ -104,7 +91,24 @@ export const useAudioStore = create<AudioState>((set, get) => ({
       duration: 0,
       isPlaying: true,
     })
-    startTrack(track)
+    void startTrack(track, get().volume)
+  },
+
+  playTrack: (track) => {
+    const featuredIndex = tracks.findIndex((item) => item.id === track.id)
+    const playingFeatured = featuredIndex !== -1
+
+    set({
+      currentTrack: track,
+      currentTrackIndex: playingFeatured
+        ? featuredIndex
+        : get().currentTrackIndex,
+      queue: playingFeatured ? tracks : [track],
+      currentTime: 0,
+      duration: 0,
+      isPlaying: true,
+    })
+    void startTrack(track, get().volume)
   },
 
   setCurrentTime: (time) => {

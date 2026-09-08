@@ -7,6 +7,8 @@ import { AudioControls } from '../components/audio/AudioControls';
 import { AudioEngine } from '../components/audio/AudioEngine';
 import { SiteChrome } from '../components/layout/SiteChrome';
 import { NavMenu } from '../components/nav/NavMenu';
+import { ThemeSync } from '../components/theme/ThemeSync';
+import { PREFS_STORAGE_KEY, usePrefsStore } from '../stores/prefsStore';
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -31,13 +33,8 @@ export const Route = createRootRoute({
       { name: 'theme-color', content: '#0a0a0a' },
       { property: 'og:type', content: 'website' },
       { property: 'og:site_name', content: SITE_NAME },
-      { property: 'og:title', content: SITE_TITLE },
-      { property: 'og:description', content: SITE_DESCRIPTION },
-      { property: 'og:url', content: `${SITE_URL}/` },
       { property: 'og:locale', content: 'en' },
       { name: 'twitter:card', content: 'summary' },
-      { name: 'twitter:title', content: SITE_TITLE },
-      { name: 'twitter:description', content: SITE_DESCRIPTION },
       {
         'script:ld+json': {
           '@context': 'https://schema.org',
@@ -50,21 +47,26 @@ export const Route = createRootRoute({
         },
       },
     ],
-    links: [
-      { rel: 'stylesheet', href: appCss },
-      { rel: 'canonical', href: `${SITE_URL}/` },
-    ],
+    links: [{ rel: 'stylesheet', href: appCss }],
   }),
   shellComponent: RootDocument,
 });
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
+  const theme = usePrefsStore((state) => state.theme);
+
   return (
-    <html lang='en'>
+    <html lang='en' data-theme={theme} suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(PREFS_STORAGE_KEY)})||'{}');if(p.theme==='light')document.documentElement.dataset.theme='light'}catch(e){}`,
+          }}
+        />
       </head>
-      <body className='min-h-lvh bg-neutral-950 text-neutral-50 antialiased'>
+      <body className='min-h-lvh bg-page text-ink antialiased'>
+        <ThemeSync />
         <MotionConfig reducedMotion='user' transition={{ ease: cinematicEase }}>
           <div className='flex h-dvh touch-pan-y flex-col'>
             <SiteChrome />

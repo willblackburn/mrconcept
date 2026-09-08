@@ -1,7 +1,10 @@
 import { useRouterState } from '@tanstack/react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
+import { BeatsCatalog } from '../beats/BeatsCatalog';
+import { tracks } from '../../data/tracks';
 import { useAudioStore } from '../../stores/audioStore';
+import { usePrefsStore } from '../../stores/prefsStore';
 import {
   mediaToneFilterClassName,
   mediaToneOverlayClassName,
@@ -22,7 +25,7 @@ const plaqueLineVariants = {
 
 const YOUTUBE_VIDEO_ID = 'B1l4Mxz5D0Y';
 const YOUTUBE_API_SRC = 'https://www.youtube.com/iframe_api';
-const PAGE_BACKGROUND = '#0a0a0a';
+const MIXING_IMAGE_SRC = '/images/mrconcept_studio.webp';
 const CUT_GUTTER = 14;
 
 type CutHole = {
@@ -142,6 +145,7 @@ function measureCutLayout(
 type YouTubePlayer = {
   mute: () => void;
   playVideo: () => void;
+  pauseVideo: () => void;
   loadVideoById: (videoId: string) => void;
   setPlaybackRate: (suggestedRate: number) => void;
   seekTo: (seconds: number, allowSeekAhead?: boolean) => void;
@@ -220,7 +224,13 @@ function heroCoverScale(
   return Math.max(width / picture.width, height / picture.height) * extra;
 }
 
-function VideoCutGrid({ hideMask }: { hideMask: boolean }) {
+function VideoCutGrid({
+  hideMask,
+  hidePlaque,
+}: {
+  hideMask: boolean
+  hidePlaque: boolean
+}) {
   const maskId = 'mrc-video-cuts';
   const rootRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0, left: 0, top: 0 });
@@ -285,13 +295,13 @@ function VideoCutGrid({ hideMask }: { hideMask: boolean }) {
             <rect
               width='100%'
               height='100%'
-              fill={PAGE_BACKGROUND}
+              fill='var(--page-bg)'
               mask={`url(#${maskId})`}
             />
           </>
         )}
       </svg>
-      {plaque ? (
+      {plaque && !hidePlaque ? (
         <motion.div
           className='pointer-events-none fixed z-40 flex flex-col items-end justify-end pt-[clamp(0.4rem,0.45vw,1.25rem)] pr-0 pb-0 pl-[clamp(0.4rem,0.45vw,1.25rem)] text-right'
           style={{
@@ -304,13 +314,14 @@ function VideoCutGrid({ hideMask }: { hideMask: boolean }) {
           animate='visible'
           variants={plaqueListVariants}>
           <motion.p
-            className='text-[clamp(0.75rem,0.55vw+0.5rem,1.85rem)] tracking-[0.16em] text-white/85'
+            id='mrc-plaque-name'
+            className='text-[clamp(0.75rem,0.55vw+0.5rem,1.85rem)] tracking-[0.16em] text-ink/85'
             variants={plaqueLineVariants}
             transition={{ duration: 0.6, ease: cinematicEase }}>
             MR CONCEPT
           </motion.p>
           <motion.p
-            className='mt-[clamp(0.25rem,0.18vw,0.5rem)] text-[clamp(0.55rem,0.36vw+0.4rem,1.1rem)] leading-snug tracking-[0.08em] text-white/50 uppercase sm:tracking-widest'
+            className='mt-[clamp(0.25rem,0.18vw,0.5rem)] text-[clamp(0.55rem,0.36vw+0.4rem,1.1rem)] leading-snug tracking-[0.08em] text-ink/65 uppercase sm:tracking-widest'
             variants={plaqueLineVariants}
             transition={{ duration: 0.6, ease: cinematicEase }}>
             producer | mixing engineer
@@ -404,34 +415,53 @@ function applyPlaybackRate(player: YouTubePlayer, playbackRate: number) {
 export function HeroBackground() {
   const panelRef = useRef<HTMLDivElement>(null);
   const playerMountRef = useRef<HTMLDivElement>(null);
+  const fileVideoRef = useRef<HTMLVideoElement | null>(null);
   const playerRef = useRef<YouTubePlayer | null>(null);
+  const autoplay = usePrefsStore((state) => state.autoplay);
   const videoIdRef = useRef(YOUTUBE_VIDEO_ID);
   const playbackRateRef = useRef(1);
-  const isEnquiries = useRouterState({
-    select: (state) => state.location.pathname === '/enquiries',
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
   });
+  const hideHero =
+    pathname === '/enquiries' ||
+    pathname === '/beats' ||
+    pathname.startsWith('/beats/');
+  const isBeats = pathname === '/beats';
+  const isMixing = pathname === '/mixing';
+  const isBeatDetail = pathname.startsWith('/beats/') && pathname !== '/beats';
   const [shouldPlayVideo, setShouldPlayVideo] = useState(false);
   const [coverScale, setCoverScale] = useState(2.75);
   const [fileAspect, setFileAspect] = useState(16 / 9);
+  const [mixingAspect, setMixingAspect] = useState(16 / 9);
   const panelSizeRef = useRef({ width: 0, height: 0 });
   const videoPlayingRef = useRef(false);
   const didSeekStartRef = useRef(false);
-  const heroVideoSrc = useAudioStore(
-    (state) => state.currentTrack?.heroVideoSrc,
-  );
-  const heroStartTime =
-    useAudioStore((state) => state.currentTrack?.heroStartTime) ?? 0;
-  const videoId =
-    useAudioStore((state) => state.currentTrack?.youtubeId) ??
-    YOUTUBE_VIDEO_ID;
-  const playbackRate =
-    useAudioStore((state) => state.currentTrack?.youtubePlaybackRate) ?? 1;
-  const currentTrack = useAudioStore((state) => state.currentTrack);
-  const pictureAspect =
-    currentTrack?.heroAspect ?? currentTrack?.youtubeAspect ?? 16 / 9;
-  const coverExtra =
-    currentTrack?.heroCoverExtra ?? currentTrack?.youtubeCoverExtra ?? 1.2;
-  const mediaAspect = heroVideoSrc ? fileAspect : 16 / 9;
+  const currentTrackIndex = useAudioStore((state) => state.currentTrackIndex);
+  const featuredTrack = tracks[currentTrackIndex] ?? tracks[0];
+  const retainedHeroRef = useRef(featuredTrack);
+  if (featuredTrack?.heroVideoSrc || featuredTrack?.youtubeId) {
+    retainedHeroRef.current = featuredTrack;
+  }
+  const heroTrack =
+    featuredTrack?.heroVideoSrc || featuredTrack?.youtubeId
+      ? featuredTrack
+      : retainedHeroRef.current;
+  const heroVideoSrc = heroTrack?.heroVideoSrc;
+  const heroStartTime = heroTrack?.heroStartTime ?? 0;
+  const videoId = heroTrack?.youtubeId ?? YOUTUBE_VIDEO_ID;
+  const playbackRate = heroTrack?.youtubePlaybackRate ?? 1;
+  const pictureAspect = isMixing
+    ? mixingAspect
+    : (heroTrack?.heroAspect ?? heroTrack?.youtubeAspect ?? 16 / 9);
+  const coverExtra = isMixing
+    ? 1.2
+    : (heroTrack?.heroCoverExtra ?? heroTrack?.youtubeCoverExtra ?? 1.2);
+  const mediaAspect = isMixing
+    ? mixingAspect
+    : heroVideoSrc
+      ? fileAspect
+      : 16 / 9;
 
   videoIdRef.current = videoId;
   playbackRateRef.current = playbackRate;
@@ -492,6 +522,29 @@ export function HeroBackground() {
   }, []);
 
   useEffect(() => {
+    const video = fileVideoRef.current;
+    if (video) {
+      if (autoplay && shouldPlayVideo) {
+        void video.play().catch(() => undefined);
+      } else {
+        video.pause();
+      }
+    }
+
+    const player = playerRef.current;
+    if (!player || heroVideoSrc) {
+      return;
+    }
+
+    if (autoplay && shouldPlayVideo) {
+      player.playVideo();
+      return;
+    }
+
+    player.pauseVideo();
+  }, [autoplay, heroVideoSrc, shouldPlayVideo]);
+
+  useEffect(() => {
     const mountParent = playerMountRef.current;
     if (!shouldPlayVideo || heroVideoSrc || !mountParent) {
       return;
@@ -535,6 +588,9 @@ export function HeroBackground() {
               mountParent,
             );
             sizeYouTubeFrame(mountParent);
+            if (!usePrefsStore.getState().autoplay) {
+              event.target.pauseVideo();
+            }
             window.setTimeout(() => hideCaptions(event.target), 250);
             window.setTimeout(() => hideCaptions(event.target), 1000);
           },
@@ -550,13 +606,17 @@ export function HeroBackground() {
 
             if (event.data === youtube.PlayerState.PAUSED) {
               event.target.mute();
-              event.target.playVideo();
+              if (usePrefsStore.getState().autoplay) {
+                event.target.playVideo();
+              }
             }
 
             if (event.data === youtube.PlayerState.ENDED) {
               event.target.seekTo(0, true);
               event.target.mute();
-              event.target.playVideo();
+              if (usePrefsStore.getState().autoplay) {
+                event.target.playVideo();
+              }
             }
           },
         },
@@ -583,24 +643,45 @@ export function HeroBackground() {
   return (
     <div
       ref={panelRef}
-      className='relative min-h-0 flex-1 overflow-hidden bg-neutral-950'>
+      className='relative min-h-0 flex-1 overflow-hidden bg-page'>
       <motion.div
         className='absolute inset-0'
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1.2, ease: cinematicEase }}>
-        {!isEnquiries && shouldPlayVideo && heroVideoSrc ? (
+        {isMixing ? (
+          <div
+            className={`pointer-events-none absolute top-1/2 left-1/2 z-0 h-full w-full ${mediaToneFilterClassName}`}
+            style={{ transform: `translate(-50%, -50%) scale(${coverScale})` }}
+            aria-hidden='true'>
+            <img
+              src={MIXING_IMAGE_SRC}
+              alt=''
+              className='h-full w-full object-contain'
+              onLoad={(event) => {
+                const image = event.currentTarget;
+                if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+                  const nextAspect = image.naturalWidth / image.naturalHeight;
+                  setMixingAspect((current) =>
+                    Math.abs(current - nextAspect) < 0.01 ? current : nextAspect,
+                  );
+                }
+              }}
+            />
+          </div>
+        ) : !hideHero && shouldPlayVideo && heroVideoSrc ? (
           <div
             className={`pointer-events-none absolute top-1/2 left-1/2 z-0 h-full w-full ${mediaToneFilterClassName}`}
             style={{ transform: `translate(-50%, -50%) scale(${coverScale})` }}
             aria-hidden='true'>
             <video
+              ref={fileVideoRef}
               key={`${heroVideoSrc}-${heroStartTime}`}
               className='h-full w-full object-contain'
               src={heroVideoSrc}
               muted
-              autoPlay
-              loop={heroStartTime <= 0}
+              autoPlay={autoplay}
+              loop={heroStartTime <= 0 && autoplay}
               playsInline
               preload='auto'
               onLoadedMetadata={(event) => {
@@ -627,11 +708,13 @@ export function HeroBackground() {
 
                 const video = event.currentTarget;
                 video.currentTime = heroStartTime;
-                void video.play();
+                if (usePrefsStore.getState().autoplay) {
+                  void video.play();
+                }
               }}
             />
           </div>
-        ) : !isEnquiries && shouldPlayVideo ? (
+        ) : !hideHero && shouldPlayVideo && heroTrack?.youtubeId ? (
           <div
             className={`pointer-events-none absolute top-1/2 left-1/2 z-0 h-full w-full [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:border-0 ${mediaToneFilterClassName}`}
             style={{ transform: `translate(-50%, -50%) scale(${coverScale})` }}
@@ -639,14 +722,15 @@ export function HeroBackground() {
             <div ref={playerMountRef} className='h-full w-full' />
           </div>
         ) : null}
-        {isEnquiries ? null : (
+        {hideHero ? null : (
           <div
             className={`absolute inset-0 z-10 ${mediaToneOverlayClassName}`}
             aria-hidden='true'
           />
         )}
       </motion.div>
-      <VideoCutGrid hideMask={isEnquiries} />
+      <VideoCutGrid hideMask={hideHero} hidePlaque={isBeatDetail} />
+      {isBeats ? <BeatsCatalog /> : null}
     </div>
   );
 }

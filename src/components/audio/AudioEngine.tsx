@@ -1,8 +1,12 @@
 import { useEffect } from 'react'
-import { AUDIO_ELEMENT_ID } from './player'
+import { isFeaturedTrack } from '../../data/tracks'
 import { useAudioStore } from '../../stores/audioStore'
+import { usePrefsStore } from '../../stores/prefsStore'
+import { AUDIO_ELEMENT_ID } from './player'
 
 export function AudioEngine() {
+  const muted = useAudioStore((state) => state.muted)
+
   useEffect(() => {
     for (const stray of document.querySelectorAll('audio[data-playback-engine]')) {
       if (stray instanceof HTMLAudioElement) {
@@ -17,11 +21,17 @@ export function AudioEngine() {
     }
 
     const onEnded = () => {
-      useAudioStore.getState().nextTrack()
+      const { currentTrack, nextTrack, pause } = useAudioStore.getState()
+      if (isFeaturedTrack(currentTrack) && usePrefsStore.getState().autoplay) {
+        nextTrack()
+        return
+      }
+
+      pause()
     }
 
     const pauseForBackground = () => {
-      useAudioStore.getState().pause()
+      useAudioStore.getState().pause(true)
     }
 
     const onVisibilityChange = () => {
@@ -43,5 +53,5 @@ export function AudioEngine() {
     }
   }, [])
 
-  return <audio id={AUDIO_ELEMENT_ID} preload="auto" hidden />
+  return <audio id={AUDIO_ELEMENT_ID} preload="auto" hidden muted={muted} />
 }

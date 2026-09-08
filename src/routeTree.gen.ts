@@ -10,11 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BeatsRouteImport } from './routes/beats'
 import { Route as EnquiriesRouteImport } from './routes/enquiries'
+import { Route as MixingRouteImport } from './routes/mixing'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as BeatsIndexRouteImport } from './routes/beats.index'
+import { Route as BeatsSlugRouteImport } from './routes/beats.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BeatsRoute = BeatsRouteImport.update({
+  id: '/beats',
+  path: '/beats',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnquiriesRoute = EnquiriesRouteImport.update({
@@ -22,31 +32,84 @@ const EnquiriesRoute = EnquiriesRouteImport.update({
   path: '/enquiries',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MixingRoute = MixingRouteImport.update({
+  id: '/mixing',
+  path: '/mixing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BeatsIndexRoute = BeatsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BeatsRoute,
+} as any)
+const BeatsSlugRoute = BeatsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => BeatsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/beats': typeof BeatsRouteWithChildren
   '/enquiries': typeof EnquiriesRoute
+  '/mixing': typeof MixingRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/beats/$slug': typeof BeatsSlugRoute
+  '/beats/': typeof BeatsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/enquiries': typeof EnquiriesRoute
+  '/mixing': typeof MixingRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/beats/$slug': typeof BeatsSlugRoute
+  '/beats': typeof BeatsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/beats': typeof BeatsRouteWithChildren
   '/enquiries': typeof EnquiriesRoute
+  '/mixing': typeof MixingRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/beats/$slug': typeof BeatsSlugRoute
+  '/beats/': typeof BeatsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/enquiries'
+  fullPaths:
+    | '/'
+    | '/beats'
+    | '/enquiries'
+    | '/mixing'
+    | '/sitemap.xml'
+    | '/beats/$slug'
+    | '/beats/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/enquiries'
-  id: '__root__' | '/' | '/enquiries'
+  to:
+    '/' | '/enquiries' | '/mixing' | '/sitemap.xml' | '/beats/$slug' | '/beats'
+  id:
+    | '__root__'
+    | '/'
+    | '/beats'
+    | '/enquiries'
+    | '/mixing'
+    | '/sitemap.xml'
+    | '/beats/$slug'
+    | '/beats/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BeatsRoute: typeof BeatsRouteWithChildren
   EnquiriesRoute: typeof EnquiriesRoute
+  MixingRoute: typeof MixingRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +121,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/beats': {
+      id: '/beats'
+      path: '/beats'
+      fullPath: '/beats'
+      preLoaderRoute: typeof BeatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/enquiries': {
       id: '/enquiries'
       path: '/enquiries'
@@ -65,12 +135,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnquiriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mixing': {
+      id: '/mixing'
+      path: '/mixing'
+      fullPath: '/mixing'
+      preLoaderRoute: typeof MixingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/beats/': {
+      id: '/beats/'
+      path: '/'
+      fullPath: '/beats/'
+      preLoaderRoute: typeof BeatsIndexRouteImport
+      parentRoute: typeof BeatsRoute
+    }
+    '/beats/$slug': {
+      id: '/beats/$slug'
+      path: '/$slug'
+      fullPath: '/beats/$slug'
+      preLoaderRoute: typeof BeatsSlugRouteImport
+      parentRoute: typeof BeatsRoute
+    }
   }
 }
 
+interface BeatsRouteChildren {
+  BeatsSlugRoute: typeof BeatsSlugRoute
+  BeatsIndexRoute: typeof BeatsIndexRoute
+}
+
+const BeatsRouteChildren: BeatsRouteChildren = {
+  BeatsSlugRoute: BeatsSlugRoute,
+  BeatsIndexRoute: BeatsIndexRoute,
+}
+
+const BeatsRouteWithChildren = BeatsRoute._addFileChildren(BeatsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BeatsRoute: BeatsRouteWithChildren,
   EnquiriesRoute: EnquiriesRoute,
+  MixingRoute: MixingRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

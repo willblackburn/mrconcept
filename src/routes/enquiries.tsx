@@ -26,6 +26,12 @@ export const Route = createFileRoute('/enquiries')({
         name: 'description',
         content: 'Enquiries for Mr Concept production and mixing.',
       },
+      { property: 'og:title', content: `Enquiries - ${SITE_TITLE}` },
+      {
+        property: 'og:description',
+        content: 'Enquiries for Mr Concept production and mixing.',
+      },
+      { property: 'og:url', content: `${SITE_URL}/enquiries` },
     ],
     links: [{ rel: 'canonical', href: `${SITE_URL}/enquiries` }],
   }),
@@ -98,7 +104,7 @@ function Enquiries() {
   }
 
   return (
-    <main className="pointer-events-none fixed inset-0 z-30 bg-[#0a0a0a]">
+    <main className="pointer-events-none fixed inset-0 z-30 bg-page">
       <motion.div
         className="flex h-full flex-col px-[max(1.25rem,env(safe-area-inset-left))] pt-[28dvh] pr-[max(1.25rem,env(safe-area-inset-right))] sm:px-8"
         initial="hidden"
@@ -106,7 +112,7 @@ function Enquiries() {
         variants={listVariants}
       >
         <motion.p
-          className="text-[0.95rem] tracking-[0.16em] text-white/50 uppercase sm:text-[1.75rem] sm:tracking-[0.2em]"
+          className="text-[0.95rem] tracking-[0.16em] text-ink/50 uppercase sm:text-[1.75rem] sm:tracking-[0.2em]"
           variants={lineVariants}
           transition={{ duration: 0.45, ease: cinematicEase }}
         >
@@ -119,7 +125,7 @@ function Enquiries() {
         >
           <a
             href={`mailto:${contactEmail}`}
-            className="pointer-events-auto text-[0.95rem] tracking-[0.16em] text-white uppercase sm:text-[1.75rem] sm:tracking-[0.2em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70"
+            className="pointer-events-auto text-[0.95rem] tracking-[0.16em] text-ink uppercase sm:text-[1.75rem] sm:tracking-[0.2em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink/70"
           >
             {contactEmail}
           </a>
@@ -127,7 +133,7 @@ function Enquiries() {
             type="button"
             onClick={copyEmail}
             aria-label={copied ? 'Email copied' : 'Copy email address'}
-            className="pointer-events-auto text-white/70 outline-none transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70"
+            className="pointer-events-auto text-ink/70 outline-none transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink/70"
           >
             {copied ? <CheckIcon /> : <CopyIcon />}
           </button>

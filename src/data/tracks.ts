@@ -14,13 +14,31 @@ export type Track = {
   youtubeCoverExtra?: number
 }
 
+export function isFeaturedTrack(track: Track | null | undefined) {
+  return !!track && tracks.some((item) => item.id === track.id)
+}
+
+export function featuredTrackAt(index: number) {
+  return tracks[index] ?? tracks[0] ?? null
+}
+
+const placeholderAudio = [
+  '/audio/mrconcept_prodigy_planetasia.mp3',
+  '/audio/mrconcept_raruggedman.mp3',
+] as const
+
+const placeholderImages = [
+  '/images/tracks/mrconcept_prodigy_planetasia.png',
+  '/images/tracks/mrconcept_raruggedman.png',
+] as const
+
 export const tracks: Track[] = [
   {
     id: 'track-01',
     title: 'Prodigy Planet Asia',
     artist: 'Mr Concept',
-    audioSrc: '/audio/mrconcept_prodigy_planetasia.mp3',
-    thumbnailSrc: '/images/tracks/mrconcept_prodigy_planetasia.png',
+    audioSrc: placeholderAudio[0],
+    thumbnailSrc: placeholderImages[0],
     heroVideoSrc:
       'https://pub-4abdd2ac536542ff8d27ddc8937c2ce0.r2.dev/harlem_1970.mp4',
     heroAspect: 4 / 3,
@@ -30,8 +48,8 @@ export const tracks: Track[] = [
     id: 'track-02',
     title: 'Ra Ruggedman',
     artist: 'Mr Concept',
-    audioSrc: '/audio/mrconcept_raruggedman.mp3',
-    thumbnailSrc: '/images/tracks/mrconcept_raruggedman.png',
+    audioSrc: placeholderAudio[1],
+    thumbnailSrc: placeholderImages[1],
     heroVideoSrc:
       'https://pub-4abdd2ac536542ff8d27ddc8937c2ce0.r2.dev/ruggedman_loser1.mp4',
     heroStartTime: 1,
