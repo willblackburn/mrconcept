@@ -73,8 +73,12 @@ export function loadPacks(): PrivatePack[] {
 
 export function savePacks(packs: PrivatePack[]) {
   cache = packs
-  mkdirSync(path.dirname(packsFile), { recursive: true })
-  writeFileSync(packsFile, `${JSON.stringify(packs, null, 2)}\n`)
+  try {
+    mkdirSync(path.dirname(packsFile), { recursive: true })
+    writeFileSync(packsFile, `${JSON.stringify(packs, null, 2)}\n`)
+  } catch {
+    // Vercel’s filesystem is read-only; keep packs in memory for this instance.
+  }
 }
 
 export function getPackBySlug(slug: string) {

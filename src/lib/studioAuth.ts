@@ -4,16 +4,7 @@ export const STUDIO_COOKIE = 'mrc_studio'
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30
 
 function studioPassword() {
-  const fromEnv = process.env.STUDIO_PASSWORD?.trim()
-  if (fromEnv) {
-    return fromEnv
-  }
-
-  if (import.meta.env.DEV) {
-    return 'concept'
-  }
-
-  return ''
+  return process.env.STUDIO_PASSWORD?.trim() || 'concept'
 }
 
 export function studioSessionToken() {
