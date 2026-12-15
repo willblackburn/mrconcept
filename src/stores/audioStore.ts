@@ -8,6 +8,7 @@ type AudioState = {
   /** Homepage featured playlist index. Beats do not change this. */
   currentTrackIndex: number
   isPlaying: boolean
+  loop: boolean
   currentTime: number
   duration: number
   volume: number
@@ -16,10 +17,12 @@ type AudioState = {
   pause: (immediate?: boolean) => void
   togglePlayback: () => void
   toggleMute: () => void
+  toggleLoop: () => void
+  setLoop: (loop: boolean) => void
   nextTrack: () => void
   previousTrack: () => void
   setTrack: (index: number) => void
-  playTrack: (track: Track) => void
+  playTrack: (track: Track, queue?: Track[]) => void
   setCurrentTime: (time: number) => void
   setDuration: (duration: number) => void
   setVolume: (volume: number) => void
@@ -34,6 +37,7 @@ export const useAudioStore = create<AudioState>((set, get) => ({
   currentTrackIndex: 0,
   currentTrack: trackAt(0),
   isPlaying: false,
+  loop: false,
   currentTime: 0,
   duration: 0,
   volume: 1,
@@ -62,6 +66,14 @@ export const useAudioStore = create<AudioState>((set, get) => ({
 
   toggleMute: () => {
     set({ muted: !get().muted })
+  },
+
+  toggleLoop: () => {
+    set({ loop: !get().loop })
+  },
+
+  setLoop: (loop) => {
+    set({ loop })
   },
 
   nextTrack: () => {
@@ -94,16 +106,16 @@ export const useAudioStore = create<AudioState>((set, get) => ({
     void startTrack(track, get().volume)
   },
 
-  playTrack: (track) => {
+  playTrack: (track, queue) => {
     const featuredIndex = tracks.findIndex((item) => item.id === track.id)
-    const playingFeatured = featuredIndex !== -1
+    const playingFeatured = featuredIndex !== -1 && !queue
 
     set({
       currentTrack: track,
       currentTrackIndex: playingFeatured
         ? featuredIndex
         : get().currentTrackIndex,
-      queue: playingFeatured ? tracks : [track],
+      queue: queue ?? (playingFeatured ? tracks : [track]),
       currentTime: 0,
       duration: 0,
       isPlaying: true,

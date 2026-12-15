@@ -5,12 +5,16 @@ export const beatMoods = ['Dark', 'Smooth', 'Aggressive', 'Melodic'] as const
 export const beatBpms = [80, 90, 140, 160] as const
 export const beatKeys = ['Am', 'F#m', 'C', 'Gm'] as const
 export const beatTagOptions = [
-  'Boom Bap',
-  'East Coast',
-  'West Coast',
-  'Dark',
-  'Jazzy',
-  'Soulful',
+  'hiphop',
+  'drill',
+  'boombap',
+  'trap',
+  'rnb',
+  'soul',
+  'jazz',
+  'dark',
+  'lofi',
+  'funk',
 ] as const
 
 export type BeatGenre = (typeof beatGenres)[number]

@@ -14,8 +14,12 @@ import { Route as BeatsRouteImport } from './routes/beats'
 import { Route as EnquiriesRouteImport } from './routes/enquiries'
 import { Route as MixingRouteImport } from './routes/mixing'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StudioRouteImport } from './routes/studio'
+import { Route as ApiStudioRouteImport } from './routes/api.studio'
 import { Route as BeatsIndexRouteImport } from './routes/beats.index'
 import { Route as BeatsSlugRouteImport } from './routes/beats.$slug'
+import { Route as ListenSlugRouteImport } from './routes/listen.$slug'
+import { Route as ApiListenSlugRouteImport } from './routes/api.listen.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -42,6 +46,16 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStudioRoute = ApiStudioRouteImport.update({
+  id: '/api/studio',
+  path: '/api/studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BeatsIndexRoute = BeatsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -52,6 +66,16 @@ const BeatsSlugRoute = BeatsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => BeatsRoute,
 } as any)
+const ListenSlugRoute = ListenSlugRouteImport.update({
+  id: '/listen/$slug',
+  path: '/listen/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiListenSlugRoute = ApiListenSlugRouteImport.update({
+  id: '/api/listen/$slug',
+  path: '/api/listen/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -59,16 +83,24 @@ export interface FileRoutesByFullPath {
   '/enquiries': typeof EnquiriesRoute
   '/mixing': typeof MixingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/studio': typeof StudioRoute
+  '/api/studio': typeof ApiStudioRoute
   '/beats/$slug': typeof BeatsSlugRoute
+  '/listen/$slug': typeof ListenSlugRoute
   '/beats/': typeof BeatsIndexRoute
+  '/api/listen/$slug': typeof ApiListenSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/enquiries': typeof EnquiriesRoute
   '/mixing': typeof MixingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/studio': typeof StudioRoute
+  '/api/studio': typeof ApiStudioRoute
   '/beats/$slug': typeof BeatsSlugRoute
+  '/listen/$slug': typeof ListenSlugRoute
   '/beats': typeof BeatsIndexRoute
+  '/api/listen/$slug': typeof ApiListenSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,8 +109,12 @@ export interface FileRoutesById {
   '/enquiries': typeof EnquiriesRoute
   '/mixing': typeof MixingRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/studio': typeof StudioRoute
+  '/api/studio': typeof ApiStudioRoute
   '/beats/$slug': typeof BeatsSlugRoute
+  '/listen/$slug': typeof ListenSlugRoute
   '/beats/': typeof BeatsIndexRoute
+  '/api/listen/$slug': typeof ApiListenSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -88,11 +124,24 @@ export interface FileRouteTypes {
     | '/enquiries'
     | '/mixing'
     | '/sitemap.xml'
+    | '/studio'
+    | '/api/studio'
     | '/beats/$slug'
+    | '/listen/$slug'
     | '/beats/'
+    | '/api/listen/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/enquiries' | '/mixing' | '/sitemap.xml' | '/beats/$slug' | '/beats'
+    | '/'
+    | '/enquiries'
+    | '/mixing'
+    | '/sitemap.xml'
+    | '/studio'
+    | '/api/studio'
+    | '/beats/$slug'
+    | '/listen/$slug'
+    | '/beats'
+    | '/api/listen/$slug'
   id:
     | '__root__'
     | '/'
@@ -100,8 +149,12 @@ export interface FileRouteTypes {
     | '/enquiries'
     | '/mixing'
     | '/sitemap.xml'
+    | '/studio'
+    | '/api/studio'
     | '/beats/$slug'
+    | '/listen/$slug'
     | '/beats/'
+    | '/api/listen/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -110,6 +163,10 @@ export interface RootRouteChildren {
   EnquiriesRoute: typeof EnquiriesRoute
   MixingRoute: typeof MixingRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  StudioRoute: typeof StudioRoute
+  ApiStudioRoute: typeof ApiStudioRoute
+  ListenSlugRoute: typeof ListenSlugRoute
+  ApiListenSlugRoute: typeof ApiListenSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -149,6 +206,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/studio': {
+      id: '/api/studio'
+      path: '/api/studio'
+      fullPath: '/api/studio'
+      preLoaderRoute: typeof ApiStudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/beats/': {
       id: '/beats/'
       path: '/'
@@ -162,6 +233,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/beats/$slug'
       preLoaderRoute: typeof BeatsSlugRouteImport
       parentRoute: typeof BeatsRoute
+    }
+    '/listen/$slug': {
+      id: '/listen/$slug'
+      path: '/listen/$slug'
+      fullPath: '/listen/$slug'
+      preLoaderRoute: typeof ListenSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/listen/$slug': {
+      id: '/api/listen/$slug'
+      path: '/api/listen/$slug'
+      fullPath: '/api/listen/$slug'
+      preLoaderRoute: typeof ApiListenSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -184,6 +269,10 @@ const rootRouteChildren: RootRouteChildren = {
   EnquiriesRoute: EnquiriesRoute,
   MixingRoute: MixingRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  StudioRoute: StudioRoute,
+  ApiStudioRoute: ApiStudioRoute,
+  ListenSlugRoute: ListenSlugRoute,
+  ApiListenSlugRoute: ApiListenSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

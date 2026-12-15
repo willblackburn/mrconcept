@@ -1,3 +1,4 @@
+import { useRouterState } from '@tanstack/react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { tracks } from '../../data/tracks';
@@ -28,6 +29,11 @@ function DrawerIcon({ open }: { open: boolean }) {
 }
 
 export function AudioControls() {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const hidden =
+    pathname === '/studio' || pathname.startsWith('/listen/');
   const currentTrack = useAudioStore((state) => state.currentTrack);
   const isPlaying = useAudioStore((state) => state.isPlaying);
   const pause = useAudioStore((state) => state.pause);
@@ -86,6 +92,10 @@ export function AudioControls() {
 
     setTrack(index);
   };
+
+  if (hidden) {
+    return null;
+  }
 
   return (
     <div
@@ -176,7 +186,7 @@ export function AudioControls() {
           </div>
         </div>
       </div>
-      <div className='flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom))]'>
+      <div className='flex justify-center pb-[env(safe-area-inset-bottom)]'>
         <button
           type='button'
           aria-expanded={open}
@@ -190,7 +200,7 @@ export function AudioControls() {
 
             pingDrawer();
           }}
-          className='flex size-8 items-center justify-center text-ink/40 outline-none sm:size-9 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink/50'>
+          className='flex h-5 w-8 items-end justify-center text-ink/40 outline-none sm:h-6 sm:w-9 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink/50'>
           <DrawerIcon open={open} />
         </button>
       </div>

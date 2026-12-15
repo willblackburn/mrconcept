@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { isFeaturedTrack } from '../../data/tracks'
 import { useAudioStore } from '../../stores/audioStore'
 import { usePrefsStore } from '../../stores/prefsStore'
-import { AUDIO_ELEMENT_ID } from './player'
+import { AUDIO_ELEMENT_ID, restartCurrentTrack } from './player'
 
 export function AudioEngine() {
   const muted = useAudioStore((state) => state.muted)
@@ -21,13 +21,27 @@ export function AudioEngine() {
     }
 
     const onEnded = () => {
-      const { currentTrack, nextTrack, pause } = useAudioStore.getState()
-      if (isFeaturedTrack(currentTrack) && usePrefsStore.getState().autoplay) {
-        nextTrack()
+      const state = useAudioStore.getState()
+      if (state.loop && state.currentTrack) {
+        useAudioStore.setState({ isPlaying: true })
+        void restartCurrentTrack(state.volume)
         return
       }
 
-      pause()
+      const queue = state.queue
+      const index = queue.findIndex((item) => item.id === state.currentTrack?.id)
+      const following = queue[index + 1]
+      if (queue.length > 1 && index >= 0 && following) {
+        state.playTrack(following, queue)
+        return
+      }
+
+      if (isFeaturedTrack(state.currentTrack) && usePrefsStore.getState().autoplay) {
+        state.nextTrack()
+        return
+      }
+
+      state.pause()
     }
 
     const pauseForBackground = () => {

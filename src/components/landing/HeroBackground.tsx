@@ -210,12 +210,7 @@ function heroCoverScale(
   pictureAspect: number,
   extra: number,
 ) {
-  if (
-    width <= 0 ||
-    height <= 0 ||
-    mediaAspect <= 0 ||
-    pictureAspect <= 0
-  ) {
+  if (width <= 0 || height <= 0 || mediaAspect <= 0 || pictureAspect <= 0) {
     return 2.75;
   }
 
@@ -228,8 +223,8 @@ function VideoCutGrid({
   hideMask,
   hidePlaque,
 }: {
-  hideMask: boolean
-  hidePlaque: boolean
+  hideMask: boolean;
+  hidePlaque: boolean;
 }) {
   const maskId = 'mrc-video-cuts';
   const rootRef = useRef<SVGSVGElement>(null);
@@ -315,13 +310,13 @@ function VideoCutGrid({
           variants={plaqueListVariants}>
           <motion.p
             id='mrc-plaque-name'
-            className='text-[clamp(0.75rem,0.55vw+0.5rem,1.85rem)] tracking-[0.16em] text-ink/85'
+            className='text-[clamp(0.8rem,0.6vw+0.52rem,1.95rem)] tracking-[0.16em] text-ink/85'
             variants={plaqueLineVariants}
             transition={{ duration: 0.6, ease: cinematicEase }}>
             MR CONCEPT
           </motion.p>
           <motion.p
-            className='mt-[clamp(0.25rem,0.18vw,0.5rem)] text-[clamp(0.55rem,0.36vw+0.4rem,1.1rem)] leading-snug tracking-[0.08em] text-ink/65 uppercase sm:tracking-widest'
+            className='mt-[clamp(0.26rem,0.18vw,0.5rem)] whitespace-nowrap text-[clamp(0.58rem,0.38vw+0.42rem,1.15rem)] leading-none tracking-[0.1em] text-ink/65 uppercase'
             variants={plaqueLineVariants}
             transition={{ duration: 0.6, ease: cinematicEase }}>
             producer | mixing engineer
@@ -333,7 +328,7 @@ function VideoCutGrid({
             <AnimatePresence mode='wait'>
               <motion.p
                 key={currentTrackTitle || 'track'}
-                className='text-[clamp(0.55rem,0.34vw+0.4rem,1.05rem)] tracking-[0.12em] text-brand uppercase'
+                className='text-[clamp(0.56rem,0.36vw+0.42rem,1.1rem)] tracking-[0.12em] text-brand uppercase'
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -426,7 +421,9 @@ export function HeroBackground() {
   const hideHero =
     pathname === '/enquiries' ||
     pathname === '/beats' ||
-    pathname.startsWith('/beats/');
+    pathname.startsWith('/beats/') ||
+    pathname === '/studio' ||
+    pathname.startsWith('/listen/');
   const isBeats = pathname === '/beats';
   const isMixing = pathname === '/mixing';
   const isBeatDetail = pathname.startsWith('/beats/') && pathname !== '/beats';
@@ -484,11 +481,7 @@ export function HeroBackground() {
       const previous = panelSizeRef.current;
       const widthChanged = Math.abs(width - previous.width) >= 32;
 
-      if (
-        !force &&
-        videoPlayingRef.current &&
-        !widthChanged
-      ) {
+      if (!force && videoPlayingRef.current && !widthChanged) {
         return;
       }
 
@@ -663,7 +656,9 @@ export function HeroBackground() {
                 if (image.naturalWidth > 0 && image.naturalHeight > 0) {
                   const nextAspect = image.naturalWidth / image.naturalHeight;
                   setMixingAspect((current) =>
-                    Math.abs(current - nextAspect) < 0.01 ? current : nextAspect,
+                    Math.abs(current - nextAspect) < 0.01
+                      ? current
+                      : nextAspect,
                   );
                 }
               }}
@@ -689,7 +684,9 @@ export function HeroBackground() {
                 if (video.videoWidth > 0 && video.videoHeight > 0) {
                   const nextAspect = video.videoWidth / video.videoHeight;
                   setFileAspect((current) =>
-                    Math.abs(current - nextAspect) < 0.01 ? current : nextAspect,
+                    Math.abs(current - nextAspect) < 0.01
+                      ? current
+                      : nextAspect,
                   );
                 }
                 video.playbackRate = playbackRate;
@@ -729,7 +726,12 @@ export function HeroBackground() {
           />
         )}
       </motion.div>
-      <VideoCutGrid hideMask={hideHero} hidePlaque={isBeatDetail} />
+      <VideoCutGrid
+        hideMask={hideHero}
+        hidePlaque={
+          isBeatDetail || pathname === '/studio' || pathname.startsWith('/listen/')
+        }
+      />
       {isBeats ? <BeatsCatalog /> : null}
     </div>
   );

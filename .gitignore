@@ -8,3 +8,6 @@ dist
 .DS_Store
 .env
 .env.*
+public/private/**
+!public/private/.gitkeep
+data/private/packs.json

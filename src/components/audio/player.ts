@@ -108,6 +108,29 @@ export async function startTrack(track: Track, targetVolume = 1) {
   await fadeVolume(player, targetVolume, AUDIO_FADE_MS, id)
 }
 
+export async function restartCurrentTrack(targetVolume = 1) {
+  const player = getPlayer()
+  if (!player) {
+    return
+  }
+
+  const id = beginOperation()
+  player.currentTime = 0
+  player.volume = targetVolume
+
+  if (player.paused) {
+    try {
+      await player.play()
+    } catch {
+      return
+    }
+
+    if (!isCurrent(id)) {
+      return
+    }
+  }
+}
+
 export async function pausePlayer(options?: { immediate?: boolean }) {
   const player = getPlayer()
   if (!player) {

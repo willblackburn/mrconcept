@@ -9,7 +9,12 @@ export default defineConfig({
     host: true,
     port: 3000,
     watch: {
-      ignored: ['**/public/audio/**', '**/public/images/**'],
+      ignored: [
+        '**/public/audio/**',
+        '**/public/images/**',
+        '**/public/private/**',
+        '**/data/private/**',
+      ],
     },
   },
   resolve: {
